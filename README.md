@@ -2,9 +2,13 @@
 
 A React + Django app that helps a truck driver pick the safest route. It compares 3 routes using the forecast weather **at the time the truck will actually be at each point**, applies the given wind/rain/snow and load rules, and recommends a route.
 
-**Live app:** _add your URL_ · **Walkthrough:** _add your Loom link_
+**Live app:** https://truck-weather-routing-8dzm.onrender.com/ · **Walkthrough:** _add your Loom link_
 
-<!-- Add a screenshot of the live app here: ![screenshot](docs/screenshot.png) -->
+> The app runs on a free Render instance, so the first load after a quiet period can take up to a minute to wake up.
+
+![Denver to Salt Lake City: three routes with drive times, tags and the weather field](docs/denver-salt-lake-city.jpg)
+
+![Chicago to Minneapolis with weather building on the east side](docs/chicago-minneapolis.jpg)
 
 ## What it does
 
