@@ -72,6 +72,8 @@ WHITENOISE_MAX_AGE = 3600
 
 HERE_API_KEY = os.environ.get("HERE_API_KEY", "")
 OPEN_METEO_API_KEY = os.environ.get("OPEN_METEO_API_KEY", "")
+WEATHER_FALLBACK = env_bool("WEATHER_FALLBACK", True)
+MET_USER_AGENT = os.environ.get("MET_USER_AGENT", "truck-weather-routing/1.0 (github.com/Nimesh19666/spotter)")
 OSRM_URL = os.environ.get("OSRM_URL", "https://router.project-osrm.org")
 WEATHER_CACHE_SECONDS = int(os.environ.get("WEATHER_CACHE_SECONDS", 7200))
 # Max weather locations per plan. Open-Meteo's free tier counts each location as a

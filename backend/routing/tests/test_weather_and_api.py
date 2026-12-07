@@ -149,3 +149,59 @@ def test_choose_snap_coarsens_until_within_budget():
     deg = weather.choose_snap(pts, 450)
     assert deg > 0.05
     assert len({weather.snap(p, deg) for p in pts}) <= 450
+
+
+# ---------------------------------------------------------------- MET Norway backup
+def _met_payload():
+    def entry(hour, wind, temp, mm1=None, mm6=None):
+        d = {"instant": {"details": {"wind_speed": wind, "air_temperature": temp}}}
+        if mm1 is not None:
+            d["next_1_hours"] = {"details": {"precipitation_amount": mm1}}
+        if mm6 is not None:
+            d["next_6_hours"] = {"details": {"precipitation_amount": mm6}}
+        return {"time": f"2026-12-05T{hour:02d}:00:00Z", "data": d}
+
+    return {"properties": {"timeseries": [
+        entry(6, 10.0, 5.0, mm1=2.54),
+        entry(7, 20.0, 5.0, mm1=0.0),
+        entry(8, 20.0, -3.0, mm1=1.0),
+        entry(9, 20.0, -3.0, mm1=0.0),
+    ]}}
+
+
+def test_parse_met_converts_units_and_splits_rain_and_snow():
+    s = weather._parse_met(_met_payload(), T0, T0 + timedelta(hours=3))
+    assert s.start_ts == int(T0.timestamp()) and len(s.wind) == 4
+    assert s.wind[0] == pytest.approx(10.0 * 2.2369363)
+    assert s.wind[1] == pytest.approx(20.0 * 2.2369363)
+    assert s.gust == [None] * 4
+    # 06:00-07:00 had 2.54 mm of rain, reported on the hour ending at 07:00
+    assert s.rain_in[1] == pytest.approx(0.1) and s.snow_in[1] == 0.0
+    # 08:00-09:00 had 1 mm at -3 C: snow at 10:1 => ~0.39 in, no rain
+    assert s.snow_in[3] == pytest.approx(10 / 25.4) and s.rain_in[3] == 0.0
+
+
+def test_get_forecasts_falls_back_to_met_when_primary_is_rate_limited(monkeypatch):
+    from django.core.cache import cache
+
+    cache.clear()
+
+    def limited(points, start, end):
+        raise weather.WeatherRateLimited("limit")
+
+    monkeypatch.setattr(weather, "_fetch_batch", limited)
+    monkeypatch.setattr(weather, "_fetch_met_point", lambda p, s, e: weather._parse_met(_met_payload(), s, e))
+    out = weather.get_forecasts([(40.0, -100.0), (41.0, -101.0)], T0, T0 + timedelta(hours=2))
+    assert out.source == "met" and len(out) == 2
+    cache.clear()
+
+
+def test_rate_limit_without_fallback_raises(monkeypatch, settings):
+    from django.core.cache import cache
+
+    cache.clear()
+    settings.WEATHER_FALLBACK = False
+    monkeypatch.setattr(weather, "_fetch_batch", lambda *a: (_ for _ in ()).throw(weather.WeatherRateLimited("limit")))
+    with pytest.raises(weather.WeatherError):
+        weather.get_forecasts([(40.0, -100.0)], T0, T0 + timedelta(hours=2))
+    cache.clear()

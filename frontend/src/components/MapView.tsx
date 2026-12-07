@@ -188,7 +188,7 @@ export default function MapView({ plan, selectedId, onSelectRoute, hour, truckT,
         type: 'geojson',
         data: EMPTY,
         attribution:
-          'Routing: HERE · Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0)',
+          'Routing: HERE · Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> / <a href="https://api.met.no/" target="_blank" rel="noopener">MET Norway</a> (CC BY 4.0)',
       });
       map.addSource('segments', { type: 'geojson', data: EMPTY });
       map.addSource('checkpoints', { type: 'geojson', data: EMPTY });

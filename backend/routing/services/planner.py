@@ -85,6 +85,11 @@ def plan_trip(inp: PlanInput, now: datetime | None = None) -> dict:
             "(each checkpoint still uses its own arrival time)."
         )
     forecasts = get_forecasts(points, wx_start, wx_end, snap_deg)
+    if getattr(forecasts, "source", "") == "met":
+        notes.append(
+            "The free Open-Meteo limit was reached, so weather comes from MET Norway (backup). "
+            "Gusts are not available and snow is estimated from the forecast temperature."
+        )
 
     out_routes = []
     scores = []
