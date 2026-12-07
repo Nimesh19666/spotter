@@ -73,10 +73,10 @@ WHITENOISE_MAX_AGE = 3600
 HERE_API_KEY = os.environ.get("HERE_API_KEY", "")
 OPEN_METEO_API_KEY = os.environ.get("OPEN_METEO_API_KEY", "")
 OSRM_URL = os.environ.get("OSRM_URL", "https://router.project-osrm.org")
-WEATHER_CACHE_SECONDS = int(os.environ.get("WEATHER_CACHE_SECONDS", 1800))
+WEATHER_CACHE_SECONDS = int(os.environ.get("WEATHER_CACHE_SECONDS", 7200))
 # Max weather locations per plan. Open-Meteo's free tier counts each location as a
 # call (600/min), so stay well under it; raise with a paid key.
-WEATHER_LOCATION_BUDGET = int(os.environ.get("WEATHER_LOCATION_BUDGET", 450 if not OPEN_METEO_API_KEY else 3000))
+WEATHER_LOCATION_BUDGET = int(os.environ.get("WEATHER_LOCATION_BUDGET", 160 if not OPEN_METEO_API_KEY else 3000))
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

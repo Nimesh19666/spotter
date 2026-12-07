@@ -135,23 +135,30 @@ def _fetch_batch(points: list[LatLng], start: datetime, end: datetime) -> list[H
     if settings.OPEN_METEO_API_KEY:
         params["apikey"] = settings.OPEN_METEO_API_KEY
     resp = None
-    for attempt in range(3):
+    for attempt in range(4):
         try:
             resp = requests.get(f"{base}/v1/forecast", params=params, timeout=25)
         except requests.RequestException as exc:
-            if attempt == 2:
+            if attempt == 3:
                 raise WeatherError(f"Weather service unreachable: {exc}") from exc
             time.sleep(1.5 * (attempt + 1))
             continue
-        if resp.status_code == 429 and attempt == 0:  # free tier per-minute limit
-            time.sleep(2)
+        if resp.status_code == 429 and attempt < 3:  # shared/free-tier limit: back off and retry
+            time.sleep((3, 6, 10)[attempt])
             continue
         break
     if resp.status_code == 429:
-        raise WeatherError(
-            "Weather service rate limit reached (free tier: 600 locations per minute). "
-            "Wait a minute and try again, or use 25/50-mile checkpoints."
-        )
+        try:
+            reason = str(resp.json().get("reason", "")).lower()
+        except ValueError:
+            reason = ""
+        if "daily" in reason:
+            when = "The free weather service's daily limit is used up. Try again later today or tomorrow."
+        elif "hourly" in reason:
+            when = "The free weather service's hourly limit is used up. Try again in a few minutes."
+        else:
+            when = "The free weather service is busy right now. Wait about a minute and try again."
+        raise WeatherError(f"{when} Plans for a trip you already planned recently load instantly from cache.")
     if resp.status_code != 200:
         try:
             reason = resp.json().get("reason", resp.text[:200])

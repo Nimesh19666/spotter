@@ -54,7 +54,7 @@ Routes are compared in the brief's order, with one rule added in front:
 **Balancing risk and time:** differences under 5 miles (or 0.05 average risk) count as a tie and fall through to the next criterion. Without this, 1 extra Severe mile would beat a route that is hours faster. The UI also tags the **fastest** route and shows the extra time on safer ones, and every route explains why it ranked where it did.
 
 ### Weather field and slider
-- The corridor is every grid cell touched by any route plus one ring of neighbours. Cell size grows on long trips so the grid stays under 140 cells.
+- The corridor is every grid cell touched by any route plus one ring of neighbours. Cell size grows on long trips so the grid stays under 90 cells.
 - The server computes a risk level for **every cell for every hour** (0–48 h, extended if the trip is longer), using the same risk rules (including cargo weight) as the checkpoints, so the two always agree.
 - The browser turns that coarse grid into a smooth shape: neighbouring cells are blended, the result is lightly blurred and coloured on a continuous green → yellow → orange → red → purple ramp, and the outline fades out along the routes instead of ending at the grid's straight edges. Quiet where conditions are fine, strong where they aren't.
 - The field is also blended between two forecast hours, so playback drifts instead of jumping. It is drawn to a canvas in Web Mercator space so it lines up with the basemap.
@@ -65,7 +65,7 @@ One timeline drives both the heatmap hour and an estimated truck marker on the s
 
 ## Limits and trade-offs
 - **Checkpoint intervals:** 10 / 25 / 50 / 75 / 100 miles (the brief asked for 10 / 25 / 50; the extra two are for long hauls).
-- **Weather API limits:** Open-Meteo's free tier counts each location as a call (600/min, 10,000/day). A typical plan uses about 120–300 locations. Very long trips switch to a coarser weather grid automatically and say so, and forecasts are cached for 30 min per location and departure hour. Set `OPEN_METEO_API_KEY` for heavier use.
+- **Weather API limits:** Open-Meteo's free tier counts each location as a call (600/min, 5,000/hour, 10,000/day) and the limit can be shared with other apps on the same host. A typical plan uses about 100–160 locations. Very long trips switch to a coarser weather grid automatically and say so, forecasts are cached for 2 hours per location and departure hour, and rate-limited requests retry with backoff. `OPEN_METEO_API_KEY` (a paid Open-Meteo plan) is supported for heavier use.
 - **Forecast range:** departure is limited to the next 14 days. Miles beyond the forecast show as "No data" and are left out of the average.
 - **Past departure** times are treated as "now", and the UI says so.
 - **ETAs** don't include driver rest breaks (hours-of-service rules) or stops.

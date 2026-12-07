@@ -16,7 +16,7 @@ from .route_model import Route
 from .weather import HourlySeries, snap
 
 CELL_SIZES = (0.1, 0.15, 0.2, 0.25, 0.35, 0.5, 0.75, 1.0)
-MAX_CELLS = 140  # each cell is one weather location; free tier allows 600 per minute
+MAX_CELLS = 90  # each cell is one weather location; kept small to stay well inside shared free-tier limits
 
 
 def corridor_cells(routes: list[Route]) -> tuple[float, list[tuple[int, int]]]:
